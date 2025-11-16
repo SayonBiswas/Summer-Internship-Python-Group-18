@@ -28,3 +28,20 @@ class announcementOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+class lostandfound(BaseModel):
+    title: str
+    description: str
+    is_found: bool
+
+
+
+class LostAndFound(BaseModel):
+    id: int
+    title: str
+    description: str
+    is_found: bool
+    created_at: datetime
+
+    class Config:
+        orm_mode = True

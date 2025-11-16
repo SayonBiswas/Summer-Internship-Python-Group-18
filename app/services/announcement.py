@@ -18,6 +18,17 @@ def list_announcements(db: Session = Depends(get_db)):
     print(announcements)
     return announcements
 
+@router.get("/admin/announcements/{id}/get")
+def get_specific(
+    id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_admin)
+):
+    announcement = db.query(Announcement).filter(Announcement.id == id).first()
+    if not announcement:
+        raise HTTPException(status_code=404, detail="Announcement not found")
+    
+    return announcement
 
 # ----------------------------
 # POST /admin/announcements

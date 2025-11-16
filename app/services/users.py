@@ -9,6 +9,25 @@ from app.core.security import get_password_hash, verify_password, create_access_
 
 router = APIRouter()
 
+def validate_password_strength(password):
+    """
+    Checks for at least:
+    - 8 characters
+    - 1 uppercase
+    - 1 lowercase
+    - 1 digit
+    - 1 special character
+    """
+    if len(password) >= 8:
+        return True
+    
+    special_characters = "!@#$%^&*_-+"
+    
+    for i in password:
+        if (i.isupper()) and (i.islower()) and (i.isdigit()) and (i in special_characters):
+            return True
+        else:
+            return False
 
 @router.post("/register", status_code=201)
 def register_user(payload: UserCreate, db: Session = Depends(get_db)):
@@ -23,6 +42,10 @@ def register_user(payload: UserCreate, db: Session = Depends(get_db)):
     valid_roles = ["reader", "admin"]
     if payload.role not in valid_roles:
         payload.role = "reader"
+    
+    res = validate_password_strength(payload.password)
+    if not res:
+        raise HTTPException(status_code=400, detail="Password is not strong enough")
 
     hashed_pw = get_password_hash(payload.password)
     new_user = User(
